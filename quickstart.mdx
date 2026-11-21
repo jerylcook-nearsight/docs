@@ -17,7 +17,7 @@ export NEARSIGHT_API_KEY="YOUR_API_KEY"
 
     ```bash
     curl -X POST https://api.nearsight.ai/api/v1/geo/radius \
-      -H "X-API-Key: $NEARSIGHT_API_KEY" \
+      -H "Authorization: Bearer $NEARSIGHT_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
         "name": "Depot North",
@@ -36,7 +36,7 @@ export NEARSIGHT_API_KEY="YOUR_API_KEY"
 
     ```bash
     curl -X POST https://api.nearsight.ai/api/v1/assets/track \
-      -H "X-API-Key: $NEARSIGHT_API_KEY" \
+      -H "Authorization: Bearer $NEARSIGHT_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
         "name": "VAN-12",
@@ -67,7 +67,7 @@ export NEARSIGHT_API_KEY="YOUR_API_KEY"
   <Step title="Confirm the geofence exists">
     ```bash
     curl https://api.nearsight.ai/api/v1/geo \
-      -H "X-API-Key: $NEARSIGHT_API_KEY"
+      -H "Authorization: Bearer $NEARSIGHT_API_KEY"
     ```
 
     The response lists the name and description of each geofence on your account.

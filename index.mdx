@@ -19,14 +19,14 @@ There are two ways in:
     Sign up at [nearsight.ai](https://nearsight.ai). Your key arrives by email with a link to reveal it.
   </Step>
   <Step title="Send the key with every request">
-    Pass it in the `X-API-Key` header. The base URL for all endpoints is `https://api.nearsight.ai/api`.
+    Pass it as a Bearer token in the `Authorization` header. The base URL for all endpoints is `https://api.nearsight.ai/api`.
   </Step>
   <Step title="Check that it works">
     List your geofences. A new account returns an empty list.
 
     ```bash
     curl https://api.nearsight.ai/api/v1/geo \
-      -H "X-API-Key: YOUR_API_KEY"
+      -H "Authorization: Bearer YOUR_API_KEY"
     ```
   </Step>
 </Steps>

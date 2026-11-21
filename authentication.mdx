@@ -3,11 +3,11 @@ title: "Authentication"
 description: "Authenticate REST API requests with your API key"
 ---
 
-Every request to the Nearsight REST API needs an API key, sent in the `X-API-Key` header.
+Every request to the Nearsight REST API needs an API key, sent as a Bearer token in the `Authorization` header.
 
 ```bash
 curl https://api.nearsight.ai/api/v1/geo \
-  -H "X-API-Key: YOUR_API_KEY"
+  -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
 ## Get your key
@@ -33,7 +33,7 @@ https://api.nearsight.ai/api
 
 | Status | Meaning | What to do |
 | ------ | ------- | ---------- |
-| `401` | The key is missing or invalid. | Check that the `X-API-Key` header is present and the key is copied in full. |
+| `401` | The key is missing or invalid. | Check that the `Authorization: Bearer` header is present and the key is copied in full. |
 | `403` | The key is valid, but your plan doesn't include this endpoint. | Check your subscription tier at [nearsight.ai](https://nearsight.ai). |
 
 ## Keep your key safe
