@@ -19,7 +19,8 @@
       {
         "tab": "Guides",
         "groups": [
-          { "group": "Getting Started", "pages": ["index", "authentication"] }
+          { "group": "Getting Started", "pages": ["index", "authentication", "quickstart"] },
+          { "group": "Nearsight Agents", "pages": ["exception-watchdog"] }
         ]
       },
       { "tab": "Nearsight API", "openapi": "nearsight-openapi.json" }

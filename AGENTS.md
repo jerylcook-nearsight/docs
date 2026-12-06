@@ -22,7 +22,8 @@
 - Use "asset", not "vehicle", "bus" or "fleet vehicle". Nearsight is not specific to one industry.
 - Use "tracking source" for where positions come from (GPS trackers, IoT devices, an existing tracking platform).
 - MCP and A2A are supporting facts, not the headline. Say "Nearsight speaks MCP" rather than leading with "MCP-native".
-- "Nearsight Agents" (capital A) are the hosted, always-on agents: Exception watchdog, Incident impact. Customers enable them with rules; there is nothing to install.
+- "Nearsight Agents" (capital A) are the hosted, always-on agents. The Exception watchdog has shipped. Customers enable it with rules in the dashboard; there is nothing to install. Incident impact and A2A have not shipped: do not describe them as available.
+- Use the dashboard's words for the Exception watchdog. Its rules are "Stayed too long", "Stopped reporting", "Entered a geofence" and "Left a geofence". A rule "is triggered". Say "geofence", not "zone".
 
 ## Style preferences
 

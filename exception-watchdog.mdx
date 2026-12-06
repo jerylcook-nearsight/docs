@@ -1,0 +1,160 @@
+---
+title: "Exception watchdog"
+description: "Set rules for your assets and get an emailed explanation when one is triggered"
+---
+
+The Exception watchdog is a Nearsight Agent: a hosted, always-on agent that runs on Nearsight's side. There is nothing to install. You set rules in the dashboard and switch it on.
+
+It checks your rules about every two minutes. When a rule is triggered, an AI agent investigates with the same spatial tools your assistant uses. It then emails you what happened, the evidence, a likely cause, and a map.
+
+<Note>
+  The agent only reads your data. It can't change or delete anything.
+</Note>
+
+## What it watches for
+
+| Rule | Triggered when |
+| ---- | -------------- |
+| **Stayed too long** | An asset stays inside a geofence longer than the time you set. |
+| **Stopped reporting** | An asset that was reporting goes silent for longer than the time you set. |
+| **Entered a geofence** | An asset enters a geofence. |
+| **Left a geofence** | An asset leaves a geofence. |
+
+## Before you start
+
+- Positions are arriving for your assets. See [Track an asset](/api-reference/asset-tracking/track-an-asset).
+- For any rule about a geofence, you have at least one geofence. See [Create a geofence](/api-reference/geo-fences/create-a-geofence-from-a-center-point-and-radius).
+- You are an admin of your Nearsight organization. Other members can view the settings but can't change them.
+
+## Set it up
+
+<Steps>
+  <Step title="Open the agent settings">
+    Sign in at [nearsight.ai](https://nearsight.ai) and open the dashboard. Under **Nearsight Agents**, click **Exception watchdog**.
+
+    If you belong to more than one organization, choose the one that holds your assets. The agent only sees that organization's data.
+  </Step>
+  <Step title="Choose who gets the alerts">
+    Under **Who gets the alerts**, enter one or more email addresses, separated by commas.
+  </Step>
+  <Step title="Add a rule">
+    Under **Rules**, click the kind of rule you want, such as **Stayed too long**. Then:
+
+    1. Enter a **Rule name**. It appears in the email subject.
+    2. For a rule about a geofence, choose the geofence, or a category to cover every geofence in it.
+    3. For **Stayed too long** and **Stopped reporting**, enter the time in minutes.
+  </Step>
+  <Step title="Turn the agent on and save">
+    Select the checkbox at the top of the page so it reads **The agent is on**, then click **Save**.
+
+    The agent uses your settings from its next check, within a few minutes.
+  </Step>
+</Steps>
+
+## Rule settings
+
+Every rule has a **Rule name**, a **Rule on** checkbox to pause it without removing it, and the settings below.
+
+### Where a geofence rule applies
+
+**Stayed too long**, **Entered a geofence**, and **Left a geofence** apply to one of these:
+
+- **One geofence.** Choose it from the list of your geofences.
+- **Every geofence in a category.** A category is the group you assign when you [import geofences from GeoJSON](/api-reference/geo-fences/import-geofences-from-a-geojson-featurecollection), such as `depot`.
+
+### More options
+
+Open **More options** on a rule to change these. Leave a setting empty to use its default.
+
+| Setting | What it does |
+| ------- | ------------ |
+| **Only this asset type** | Limits the rule to one asset type. Default: all types. |
+| **Only this asset** | Limits the rule to one asset. Default: all assets. |
+| **Quiet time after an alert** | After an alert, the agent sends no second alert about the same asset for this long. Default: 1 hour. Minimum: 5 minutes. |
+| **Measure the time inside as** | For **Stayed too long**. Counts the longest single visit, or all visits added together. Default: the longest single visit. |
+| **Ignore assets silent longer than** | For **Stopped reporting**. Skips assets that have been silent longer than this. They are treated as out of service. Default: 1 day. |
+| **A gap in reports longer than this starts a new visit** | For rules about a geofence. Splits one visit from the next. Raise it where assets park and stop reporting. Default: 5 minutes. |
+| **How far back each check looks** | For rules about a geofence. Sets how much history each check reads. Default for **Stayed too long**: twice the time on the rule, and at least 1 hour. Default for the other two: 30 minutes. |
+| **Only alert on confirmed entries**, or **exits** | For **Entered a geofence** and **Left a geofence**. On: the asset was seen on both sides of the geofence boundary. Off: also alerts when its first or last report was inside the geofence, even if it never crossed. Default: on. |
+| **Send this rule's alerts to** | Sends this rule's alerts to different email addresses. Default: the agent's recipients. |
+
+### When a rule alerts
+
+- **Stayed too long** alerts again about the same asset after the quiet time, if the asset is still over the time you set.
+- **Stopped reporting** alerts once each time an asset goes silent.
+- **Entered a geofence** and **Left a geofence** alert on crossings that happen after you save the rule. A second crossing by the same asset during its quiet time is not alerted.
+
+## What the email contains
+
+Each check sends one email per rule. The email covers every asset that triggered the rule in that check. By default, the agent investigates the three most severe and lists the rest.
+
+The subject names the rule, the asset, and the agent's verdict:
+
+```text
+[Nearsight] Too long at Depot North: VAN-12, confirmed
+[Nearsight] Left Depot North: VAN-12 +2 more, 1 likely false alarm
+```
+
+For each asset it investigates, the email gives:
+
+- **A verdict**: **Confirmed**, **Not confirmed**, or **Likely false alarm**. Likely false alarms are listed last.
+- **What happened**, in plain language.
+- **Likely cause**, with the agent's confidence.
+- **Next step.**
+- **Evidence**: the figures the agent based its answer on.
+- **What the data can't show.**
+- **A map link**, when the agent has one.
+- **The rule check**: the result that triggered the alert.
+
+If the investigation can't run, the alert still goes out with the result of the rule check.
+
+Alerts come from `watchdog@mail.nearsight.ai`. Add that address to your safe senders so alerts don't land in spam.
+
+## Advanced settings
+
+Open **Advanced: how the agent investigates** to change how the agent works. The defaults suit most cases.
+
+| Setting | What it does |
+| ------- | ------------ |
+| **AI model** | Sets the model that investigates and writes the explanation. |
+| **Lookups per investigation** | Sets how many times the agent may query your data while investigating one asset. From 1 to 20. Default: 8. |
+| **Assets investigated per email** | When several assets trigger a rule at once, the agent investigates this many and lists the rest. From 0 to 10. Default: 3. |
+| **Characters kept from each lookup** | Cuts a longer result to this length before the agent reads it. From 2,000 to 50,000. Default: 16,000. |
+| **What the agent may look up** | Sets which read-only lookups the agent may use. |
+| **Custom instructions for the agent** | Replaces all of the built-in instructions. Up to 20,000 characters. Leave it empty in most cases. |
+
+## Limits
+
+- An organization can have up to 50 rules.
+- A list of recipients can hold up to 20 email addresses.
+- The time on a rule can be from 1 minute to 28 days.
+- A check reads up to 500 results. If a check reaches that limit, the email says more assets may be affected than are listed. With many assets, set **Only this asset type** to keep a rule under the limit.
+
+## Troubleshooting
+
+### No email arrives
+
+- Check that the agent is on, the rule is on, and at least one recipient is set.
+- **Entered a geofence** and **Left a geofence** only alert on crossings that happen after you save the rule.
+- **Stopped reporting** skips assets that have been silent for more than a day, unless you change **Ignore assets silent longer than**.
+- Check your spam folder for mail from `watchdog@mail.nearsight.ai`.
+
+### The geofence or asset list is empty
+
+You are probably in a different organization from the one that holds your data. Switch organization, then open the agent settings again.
+
+### A geofence or asset shows "(not in this organization)"
+
+The rule refers to a geofence or asset that this organization doesn't have. Choose one from the list, or remove the rule.
+
+### "Left a geofence" alerts for assets that didn't leave
+
+**Only alert on confirmed exits** is off for that rule. With it off, an asset whose last report was inside the geofence counts as an exit. Open **More options** and turn it on.
+
+### A parked asset shows as stopped reporting
+
+Some tracking sources send no positions while an asset is stationary. Raise the time on the rule, or limit the rule to the asset types that report continuously.
+
+## Need help?
+
+Email [jeryl.cook@nearsight.ai](mailto:jeryl.cook@nearsight.ai).
