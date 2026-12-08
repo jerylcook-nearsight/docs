@@ -43,6 +43,8 @@ It checks your rules about every two minutes. When a rule is triggered, an AI ag
     1. Enter a **Rule name**. It appears in the email subject.
     2. For a rule about a geofence, choose the geofence, or a category to cover every geofence in it.
     3. For **Stayed too long** and **Stopped reporting**, enter the time in minutes.
+
+    If your assets park and stop reporting, also choose how **Stayed too long** measures the time. See [How the time inside is measured](#how-the-time-inside-is-measured).
   </Step>
   <Step title="Turn the agent on and save">
     Select the checkbox at the top of the page so it reads **The agent is on**, then click **Save**.
@@ -71,16 +73,37 @@ Open **More options** on a rule to change these. Leave a setting empty to use it
 | **Only this asset type** | Limits the rule to one asset type. Default: all types. |
 | **Only this asset** | Limits the rule to one asset. Default: all assets. |
 | **Quiet time after an alert** | After an alert, the agent sends no second alert about the same asset for this long. Default: 1 hour. Minimum: 5 minutes. |
-| **Measure the time inside as** | For **Stayed too long**. Counts the longest single visit, or all visits added together. Default: the longest single visit. |
+| **Measure the time inside as** | For **Stayed too long**. Sets what the time on the rule is compared to: the longest single visit, all visits added together, or one stay from arrival to departure. See [How the time inside is measured](#how-the-time-inside-is-measured). Default: the longest single visit. |
 | **Ignore assets silent longer than** | For **Stopped reporting**. Skips assets that have been silent longer than this. They are treated as out of service. Default: 1 day. |
-| **A gap in reports longer than this starts a new visit** | For rules about a geofence. Splits one visit from the next. Raise it where assets park and stop reporting. Default: 5 minutes. |
-| **How far back each check looks** | For rules about a geofence. Sets how much history each check reads. Default for **Stayed too long**: twice the time on the rule, and at least 1 hour. Default for the other two: 30 minutes. |
+| **A gap in reports longer than this starts a new visit** | For rules about a geofence. Splits one visit from the next. Raise it where assets park and stop reporting. Default: 5 minutes. With **One stay, from arrival to departure**, silence never ends a stay. This setting then decides when an arrival or departure time is trusted: the reports on either side of it must be closer together than this. |
+| **How far back each check looks** | For rules about a geofence. Sets how much history each check reads. Default for **Stayed too long**: twice the time on the rule, and at least 1 hour. Default for the other two: 30 minutes. With **One stay, from arrival to departure**, repeat alerts about an asset that is still there stop once its arrival is older than this. |
 | **Only alert on confirmed entries**, or **exits** | For **Entered a geofence** and **Left a geofence**. On: the asset was seen on both sides of the geofence boundary. Off: also alerts when its first or last report was inside the geofence, even if it never crossed. Default: on. |
 | **Send this rule's alerts to** | Sends this rule's alerts to different email addresses. Default: the agent's recipients. |
+
+### How the time inside is measured
+
+**Stayed too long** compares the time on the rule to one of three measures. Choose one in **Measure the time inside as**, under **More options**.
+
+| Measure | What it counts |
+| ------- | -------------- |
+| **The longest single visit** | The time between an asset's first and last report inside the geofence, for its longest visit. Use it when assets report the whole time they are inside. |
+| **All visits added together** | The same time, added up over every visit in the period each check looks back. Use it when assets come and go, and the total is what matters. |
+| **One stay, from arrival to departure** | The time on the clock from when an asset crosses in until it crosses out. Time it sits without reporting counts. Use it when assets park and stop reporting, such as a truck at a loading dock or an ambulance at a hospital. |
+
+The first two measures count only the time between reports. An asset that parks and stops reporting adds almost nothing to them, so the rule may never be triggered. For those assets, choose **One stay, from arrival to departure**.
+
+With **One stay, from arrival to departure**:
+
+- The alert goes out while the asset is still there. The agent counts the stay up to the time of the check.
+- Before it reports an asset as still there, the agent reads the asset's latest report. An asset that has reported from somewhere else since is not reported as still there.
+- A stay that has ended is alerted once, unless an alert already went out during the stay.
+- The agent can't tell an asset parked inside a geofence from one whose tracker went silent inside it. Both look like a stay that has not ended.
+- An arrival or departure time is used only when the asset reported on both sides of the geofence boundary within a few minutes. Otherwise the stay is counted from its first report inside the geofence, or to its last, and the email says "at least".
 
 ### When a rule alerts
 
 - **Stayed too long** alerts again about the same asset after the quiet time, if the asset is still over the time you set.
+- With **One stay, from arrival to departure**, **Stayed too long** alerts while the asset is still there. A stay that ended before you added the rule is not alerted.
 - **Stopped reporting** alerts once each time an asset goes silent.
 - **Entered a geofence** and **Left a geofence** alert on crossings that happen after you save the rule. A second crossing by the same asset during its quiet time is not alerted.
 
@@ -129,6 +152,7 @@ Open **Advanced: how the agent investigates** to change how the agent works. The
 - A list of recipients can hold up to 20 email addresses.
 - The time on a rule can be from 1 minute to 28 days.
 - A check reads up to 500 results. If a check reaches that limit, the email says more assets may be affected than are listed. With many assets, set **Only this asset type** to keep a rule under the limit.
+- With **One stay, from arrival to departure**, a check confirms up to 25 stays that look unfinished for each rule. If there are more, the 25 longest are checked and reported, and the email says more assets may be affected than are listed.
 
 ## Troubleshooting
 
@@ -137,6 +161,7 @@ Open **Advanced: how the agent investigates** to change how the agent works. The
 - Check that the agent is on, the rule is on, and at least one recipient is set.
 - **Entered a geofence** and **Left a geofence** only alert on crossings that happen after you save the rule.
 - **Stopped reporting** skips assets that have been silent for more than a day, unless you change **Ignore assets silent longer than**.
+- **Stayed too long** may never be triggered for assets that park and stop reporting. See [Stayed too long never alerts for a parked asset](#stayed-too-long-never-alerts-for-a-parked-asset).
 - Check your spam folder for mail from `watchdog@mail.nearsight.ai`.
 
 ### The geofence or asset list is empty
@@ -150,6 +175,10 @@ The rule refers to a geofence or asset that this organization doesn't have. Choo
 ### "Left a geofence" alerts for assets that didn't leave
 
 **Only alert on confirmed exits** is off for that rule. With it off, an asset whose last report was inside the geofence counts as an exit. Open **More options** and turn it on.
+
+### Stayed too long never alerts for a parked asset
+
+Some tracking sources send no positions while an asset is stationary. The time between its reports inside the geofence then stays close to zero, however long it sits there. Open **More options** and set **Measure the time inside as** to **One stay, from arrival to departure**.
 
 ### A parked asset shows as stopped reporting
 
